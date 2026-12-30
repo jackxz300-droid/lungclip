@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>สุ่มตัวอักษร ก–ฮ</title>
-<meta name="claude:search" content="Random Thai consonant picker. Press one button and it draws one of the 44 Thai letters from ก to ฮ, shown very large with its name, such as ก ไก่, and marked on a chart of all the letters. Mango yellow page with a red button. Also: สุ่ม ก ไก่ ถึง ฮ นกฮูก, สุ่มพยัญชนะไทย, Thai alphabet randomizer.">
+<meta name="claude:search" content="Random Thai consonant picker. Press one button and it draws one of the 44 Thai letters from ก to ฮ, shown alone and very large. Mango yellow page with a red button. Also: สุ่ม ก ไก่ ถึง ฮ นกฮูก, สุ่มพยัญชนะไทย, Thai alphabet randomizer.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mali:wght@500;700&display=swap">
 <style>
@@ -14,12 +14,7 @@
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.5 Mali,"Noto Sans Thai",Thonburi,"Leelawadee UI",Tahoma,sans-serif;overflow-x:clip}
 main{min-height:100%;max-width:720px;margin:auto;padding:20px 16px 24px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:16px;text-align:center}
-h1{margin:0;font-size:clamp(22px,5vw,32px);line-height:1.3}
-#letter{font-size:min(58vw,31vh,380px);font-weight:700;line-height:1.35}
-#name{margin:0;font-size:clamp(28px,7vw,44px);font-weight:700;line-height:1.4;min-height:1.4em}
-#chart{list-style:none;margin:0;padding:0;width:100%;display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:2px;font-size:clamp(17px,4vw,24px)}
-#chart li{border-radius:8px;line-height:1.6}
-#chart .on{background:var(--red);color:#fff;font-weight:700}
+#letter{margin-block:auto;font-size:min(80vw,52vh,560px);font-weight:700;line-height:1.35}
 button{width:100%;max-width:420px;min-height:72px;border:0;border-radius:20px;background:var(--red);color:#fff;font-family:inherit;font-size:30px;font-weight:700;box-shadow:0 8px 0 var(--deep);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button:active{transform:translateY(6px);box-shadow:0 2px 0 var(--deep)}
 button:focus-visible{outline:4px solid var(--ink);outline-offset:4px}
@@ -30,28 +25,17 @@ button:focus-visible{outline:4px solid var(--ink);outline-offset:4px}
 </head>
 <body>
 <main>
-<h1>สุ่มตัวอักษร ก ถึง ฮ</h1>
-<div>
-<div id="letter" aria-hidden="true">?</div>
-<p id="name" aria-live="polite">กดปุ่มเพื่อสุ่ม</p>
-</div>
-<ul id="chart" aria-hidden="true"></ul>
+<div id="letter" aria-live="polite">?</div>
 <button id="draw" type="button">สุ่ม</button>
 </main>
 <script>
 {
   // พยัญชนะไทยครบ 44 ตัว
-  const letters = `ก ไก่,ข ไข่,ฃ ขวด,ค ควาย,ฅ คน,ฆ ระฆัง,ง งู,จ จาน,ฉ ฉิ่ง,ช ช้าง,ซ โซ่,ฌ เฌอ,ญ หญิง,ฎ ชฎา,ฏ ปฏัก,ฐ ฐาน,ฑ มณโฑ,ฒ ผู้เฒ่า,ณ เณร,ด เด็ก,ต เต่า,ถ ถุง,ท ทหาร,ธ ธง,น หนู,บ ใบไม้,ป ปลา,ผ ผึ้ง,ฝ ฝา,พ พาน,ฟ ฟัน,ภ สำเภา,ม ม้า,ย ยักษ์,ร เรือ,ล ลิง,ว แหวน,ศ ศาลา,ษ ฤๅษี,ส เสือ,ห หีบ,ฬ จุฬา,อ อ่าง,ฮ นกฮูก`.split(',');
+  const letters = [...'กขฃคฅฆงจฉชซฌญฎฏฐฑฒณดตถทธนบปผฝพฟภมยรลวศษสหฬอฮ'];
   const $ = id => document.getElementById(id);
-  const letter = $('letter'), name = $('name'), chart = $('chart');
-  chart.innerHTML = letters.map(l => `<li>${l[0]}</li>`).join('');
+  const letter = $('letter');
 
-  const pick = () => Math.floor(Math.random() * letters.length);
-  const show = i => {
-    letter.textContent = letters[i][0];
-    chart.querySelector('.on')?.classList.remove('on');
-    chart.children[i].classList.add('on');
-  };
+  const pick = () => letters[Math.floor(Math.random() * letters.length)];
 
   let busy = false;
   $('draw').addEventListener('click', () => {
@@ -60,11 +44,11 @@ button:focus-visible{outline:4px solid var(--ink);outline-offset:4px}
     const result = pick();
     let left = matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 9;
     letter.classList.remove('pop');
-    name.textContent = '';
+    letter.setAttribute('aria-busy', 'true');
     const step = () => {
-      if (left-- > 0) { show(pick()); setTimeout(step, 60); return; }
-      show(result);
-      name.textContent = letters[result];
+      if (left-- > 0) { letter.textContent = pick(); setTimeout(step, 60); return; }
+      letter.textContent = result;
+      letter.setAttribute('aria-busy', 'false');
       letter.classList.add('pop');
       busy = false;
     };
